@@ -1,8 +1,10 @@
 """Срез редакционных связей. Python 3.10+, стандартная библиотека."""
 import argparse
 import csv
+import hashlib
 from pathlib import Path
 
+SOURCE_SHA256 = "805e94bae97fc9fd03107a29cb74c5e501dccd0126bfb1a79fd10d5dc866e8b1"
 TABLE = Path(__file__).with_name("links.csv")
 FIELDS = ("история", "от", "отношение", "к", "номер", "статус", "источник")
 
@@ -18,6 +20,10 @@ def main():
     parser.add_argument("--story", help="Название истории, например Максим")
     args = parser.parse_args()
     rows = read(TABLE)
+    if not rows:
+        parser.error("В таблице нет связей.")
+    if args.source and hashlib.sha256(args.source.read_bytes()).hexdigest() != SOURCE_SHA256:
+        parser.error("SHA-256 не совпадает с версией из METHOD.md.")
     if args.source and rows != read(args.source):
         parser.error("Срез отличается от источника. Сверьте версию и порядок строк.")
     for i, row in enumerate(rows, 2):
